@@ -1,5 +1,3 @@
-# NIGHT ACCIDENT ANALYZER
-
 import io
 import uuid
 from datetime import datetime
@@ -28,9 +26,9 @@ from reportlab.platypus import (
 )
 
 
-# --------------------------------------------------
+# ==================================================
 # STREAMLIT CONFIGURATION
-# --------------------------------------------------
+# ==================================================
 
 st.set_page_config(
     page_title="Night Accident Analyzer",
@@ -39,25 +37,29 @@ st.set_page_config(
 )
 
 
-# --------------------------------------------------
+# ==================================================
 # LOAD YOLO MODELS
-# --------------------------------------------------
+# ==================================================
 
 @st.cache_resource
 def load_models():
+
     damage_model = YOLO("best.pt")
     vehicle_model = YOLO("yolov8n.pt")
 
     return vehicle_model, damage_model
 
 
-# --------------------------------------------------
+# ==================================================
 # NIGHT IMAGE ENHANCEMENT
-# --------------------------------------------------
+# ==================================================
 
 def enhance_night_image(image):
 
-    lab = cv2.cvtColor(image, cv2.COLOR_RGB2LAB)
+    lab = cv2.cvtColor(
+        image,
+        cv2.COLOR_RGB2LAB
+    )
 
     l, a, b = cv2.split(lab)
 
@@ -68,7 +70,9 @@ def enhance_night_image(image):
 
     enhanced_l = clahe.apply(l)
 
-    enhanced_lab = cv2.merge((enhanced_l, a, b))
+    enhanced_lab = cv2.merge(
+        (enhanced_l, a, b)
+    )
 
     enhanced = cv2.cvtColor(
         enhanced_lab,
@@ -82,12 +86,15 @@ def enhance_night_image(image):
         for i in range(256)
     ]).astype("uint8")
 
-    return cv2.LUT(enhanced, table)
+    return cv2.LUT(
+        enhanced,
+        table
+    )
 
 
-# --------------------------------------------------
+# ==================================================
 # VEHICLE DETECTION
-# --------------------------------------------------
+# ==================================================
 
 def detect_vehicles(image, model):
 
@@ -95,6 +102,7 @@ def detect_vehicles(image, model):
         source=image,
         conf=0.40,
         iou=0.45,
+        imgsz=640,
         verbose=False
     )
 
@@ -128,16 +136,18 @@ def detect_vehicles(image, model):
     return annotated, vehicle_info
 
 
-# --------------------------------------------------
-# VEHICLE DAMAGE DETECTION
-# --------------------------------------------------
+# ==================================================
+# IMPROVED VEHICLE DAMAGE DETECTION
+# ==================================================
 
 def detect_vehicle_damage(image, model):
 
     results = model.predict(
         source=image,
-        conf=0.25,
-        iou=0.45,
+        conf=0.15,
+        iou=0.40,
+        imgsz=960,
+        max_det=300,
         verbose=False
     )
 
@@ -162,9 +172,9 @@ def detect_vehicle_damage(image, model):
     return annotated, damage_info
 
 
-# --------------------------------------------------
+# ==================================================
 # PROFESSIONAL PDF REPORT GENERATOR
-# --------------------------------------------------
+# ==================================================
 
 def create_pdf_report(
     original,
@@ -177,7 +187,9 @@ def create_pdf_report(
 
     buffer = io.BytesIO()
 
-    report_id = "NAA-" + uuid.uuid4().hex[:8].upper()
+    report_id = (
+        "NAA-" + uuid.uuid4().hex[:8].upper()
+    )
 
     generated_date = datetime.now().strftime(
         "%d %B %Y"
@@ -199,8 +211,6 @@ def create_pdf_report(
     )
 
     styles = getSampleStyleSheet()
-
-    # CUSTOM STYLES
 
     report_title = ParagraphStyle(
         "ReportTitle",
@@ -241,17 +251,10 @@ def create_pdf_report(
         spaceAfter=7
     )
 
-    small_text = ParagraphStyle(
-        "SmallText",
-        parent=body,
-        fontSize=8,
-        leading=11
-    )
-
     story = []
 
     # --------------------------------------------------
-    # TABLE STYLE HELPER
+    # TABLE STYLING
     # --------------------------------------------------
 
     def style_table(table):
@@ -326,20 +329,6 @@ def create_pdf_report(
             ),
 
             (
-                "LEFTPADDING",
-                (0, 0),
-                (-1, -1),
-                8
-            ),
-
-            (
-                "RIGHTPADDING",
-                (0, 0),
-                (-1, -1),
-                8
-            ),
-
-            (
                 "TOPPADDING",
                 (0, 0),
                 (-1, -1),
@@ -369,8 +358,6 @@ def create_pdf_report(
             colors.HexColor("#CBD5E1")
         )
 
-        canvas.setLineWidth(0.6)
-
         canvas.line(
             42,
             page_height - 40,
@@ -378,7 +365,10 @@ def create_pdf_report(
             page_height - 40
         )
 
-        canvas.setFont("Helvetica-Bold", 8)
+        canvas.setFont(
+            "Helvetica-Bold",
+            8
+        )
 
         canvas.setFillColor(
             colors.HexColor("#17365D")
@@ -390,10 +380,9 @@ def create_pdf_report(
             "NIGHT ACCIDENT ANALYZER"
         )
 
-        canvas.setFont("Helvetica", 8)
-
-        canvas.setFillColor(
-            colors.HexColor("#64748B")
+        canvas.setFont(
+            "Helvetica",
+            8
         )
 
         canvas.drawRightString(
@@ -408,8 +397,6 @@ def create_pdf_report(
             page_width - 42,
             36
         )
-
-        canvas.setFont("Helvetica", 8)
 
         canvas.drawString(
             42,
@@ -443,7 +430,9 @@ def create_pdf_report(
 
         image_buffer.seek(0)
 
-        pil_image = PILImage.open(image_buffer)
+        pil_image = PILImage.open(
+            image_buffer
+        )
 
         img_width, img_height = pil_image.size
 
@@ -464,16 +453,21 @@ def create_pdf_report(
         report_image.hAlign = "CENTER"
 
         return KeepTogether([
-            Paragraph(title, section_heading),
+            Paragraph(
+                title,
+                section_heading
+            ),
             report_image,
             Spacer(1, 12)
         ])
 
     # ==================================================
-    # PAGE 1: COVER AND EXECUTIVE SUMMARY
+    # PAGE 1: SUMMARY
     # ==================================================
 
-    story.append(Spacer(1, 35))
+    story.append(
+        Spacer(1, 35)
+    )
 
     story.append(
         Paragraph(
@@ -496,8 +490,6 @@ def create_pdf_report(
         )
     )
 
-    story.append(Spacer(1, 12))
-
     metadata = [
         ["REPORT ID", report_id],
         ["GENERATED DATE", generated_date],
@@ -508,80 +500,69 @@ def create_pdf_report(
 
     metadata_table = Table(
         metadata,
-        colWidths=[2.5 * inch, 3.8 * inch]
+        colWidths=[
+            2.5 * inch,
+            3.8 * inch
+        ]
     )
 
-    metadata_table.setStyle(TableStyle([
+    metadata_table.setStyle(
+        TableStyle([
 
-        (
-            "BACKGROUND",
-            (0, 0),
-            (0, -1),
-            colors.HexColor("#E8EEF6")
-        ),
+            (
+                "BACKGROUND",
+                (0, 0),
+                (0, -1),
+                colors.HexColor("#E8EEF6")
+            ),
 
-        (
-            "TEXTCOLOR",
-            (0, 0),
-            (0, -1),
-            colors.HexColor("#17365D")
-        ),
+            (
+                "TEXTCOLOR",
+                (0, 0),
+                (0, -1),
+                colors.HexColor("#17365D")
+            ),
 
-        (
-            "FONTNAME",
-            (0, 0),
-            (0, -1),
-            "Helvetica-Bold"
-        ),
+            (
+                "FONTNAME",
+                (0, 0),
+                (0, -1),
+                "Helvetica-Bold"
+            ),
 
-        (
-            "FONTSIZE",
-            (0, 0),
-            (-1, -1),
-            9
-        ),
+            (
+                "FONTSIZE",
+                (0, 0),
+                (-1, -1),
+                9
+            ),
 
-        (
-            "GRID",
-            (0, 0),
-            (-1, -1),
-            0.5,
-            colors.HexColor("#CBD5E1")
-        ),
+            (
+                "GRID",
+                (0, 0),
+                (-1, -1),
+                0.5,
+                colors.HexColor("#CBD5E1")
+            ),
 
-        (
-            "VALIGN",
-            (0, 0),
-            (-1, -1),
-            "MIDDLE"
-        ),
+            (
+                "TOPPADDING",
+                (0, 0),
+                (-1, -1),
+                10
+            ),
 
-        (
-            "TOPPADDING",
-            (0, 0),
-            (-1, -1),
-            10
-        ),
+            (
+                "BOTTOMPADDING",
+                (0, 0),
+                (-1, -1),
+                10
+            )
 
-        (
-            "BOTTOMPADDING",
-            (0, 0),
-            (-1, -1),
-            10
-        ),
-
-        (
-            "LEFTPADDING",
-            (0, 0),
-            (-1, -1),
-            10
-        )
-
-    ]))
+        ])
+    )
 
     story.append(metadata_table)
-
-    story.append(Spacer(1, 15))
 
     story.append(
         Paragraph(
@@ -594,18 +575,16 @@ def create_pdf_report(
         Paragraph(
             f"The uploaded accident image was processed using "
             f"night image enhancement, vehicle detection and "
-            f"vehicle damage detection techniques. The system "
-            f"identified <b>{len(vehicle_info)} vehicle(s)</b> "
-            f"and <b>{len(damage_info)} possible damage instance(s)</b>. "
-            f"The following sections present the detection results "
-            f"and their corresponding visual evidence.",
+            f"vehicle damage detection. The system identified "
+            f"<b>{len(vehicle_info)} vehicle(s)</b> and "
+            f"<b>{len(damage_info)} possible damage instance(s)</b>. "
+            f"The following sections present the model predictions "
+            f"and visual evidence.",
             body
         )
     )
 
-    # ==================================================
-    # VEHICLE DETECTION TABLE
-    # ==================================================
+    # VEHICLE RESULTS
 
     story.append(
         Paragraph(
@@ -632,12 +611,10 @@ def create_pdf_report(
                 if x["vehicle"] == name
             ]
 
-            avg_score = sum(scores) / len(scores)
-
             vehicle_data.append([
                 name,
                 str(count),
-                f"{avg_score:.2f}%"
+                f"{sum(scores) / len(scores):.2f}%"
             ])
 
     else:
@@ -648,20 +625,20 @@ def create_pdf_report(
             "-"
         ])
 
-    vehicle_table = Table(
-        vehicle_data,
-        colWidths=[
-            2.5 * inch,
-            1.3 * inch,
-            2.5 * inch
-        ]
+    story.append(
+        style_table(
+            Table(
+                vehicle_data,
+                colWidths=[
+                    2.5 * inch,
+                    1.3 * inch,
+                    2.5 * inch
+                ]
+            )
+        )
     )
 
-    story.append(style_table(vehicle_table))
-
-    # ==================================================
-    # DAMAGE DETECTION TABLE
-    # ==================================================
+    # DAMAGE RESULTS
 
     story.append(
         Paragraph(
@@ -692,17 +669,13 @@ def create_pdf_report(
             if x["damage"] == name
         ]
 
+        confidence = "-"
+
         if matching:
 
-            avg_score = sum(
-                x["confidence"] for x in matching
-            ) / len(matching)
-
-            confidence = f"{avg_score:.2f}%"
-
-        else:
-
-            confidence = "-"
+            confidence = (
+                f"{sum(x['confidence'] for x in matching) / len(matching):.2f}%"
+            )
 
         damage_data.append([
             name.replace("_", " "),
@@ -710,19 +683,21 @@ def create_pdf_report(
             confidence
         ])
 
-    damage_table = Table(
-        damage_data,
-        colWidths=[
-            2.5 * inch,
-            1.3 * inch,
-            2.5 * inch
-        ]
+    story.append(
+        style_table(
+            Table(
+                damage_data,
+                colWidths=[
+                    2.5 * inch,
+                    1.3 * inch,
+                    2.5 * inch
+                ]
+            )
+        )
     )
 
-    story.append(style_table(damage_table))
-
     # ==================================================
-    # PAGE 2: INDIVIDUAL DETECTION CONFIDENCE
+    # PAGE 2: INDIVIDUAL CONFIDENCE
     # ==================================================
 
     story.append(PageBreak())
@@ -736,16 +711,10 @@ def create_pdf_report(
 
     story.append(
         Paragraph(
-            "The following tables show the confidence score "
-            "associated with each individual model detection.",
+            "Confidence values represent the model's scores "
+            "for individual detections. They are not probabilities "
+            "that the damage is genuine.",
             body
-        )
-    )
-
-    story.append(
-        Paragraph(
-            "4.1 Vehicle Detection Confidence",
-            section_heading
         )
     )
 
@@ -755,7 +724,10 @@ def create_pdf_report(
 
     if vehicle_info:
 
-        for index, item in enumerate(vehicle_info, start=1):
+        for index, item in enumerate(
+            vehicle_info,
+            start=1
+        ):
 
             vehicle_confidence_data.append([
                 str(index),
@@ -769,23 +741,23 @@ def create_pdf_report(
             "-", "No detections", "-"
         ])
 
-    vehicle_confidence_table = Table(
-        vehicle_confidence_data,
-        colWidths=[
-            0.8 * inch,
-            3.0 * inch,
-            2.5 * inch
-        ]
-    )
-
-    story.append(
-        style_table(vehicle_confidence_table)
-    )
-
     story.append(
         Paragraph(
-            "4.2 Damage Detection Confidence",
+            "4.1 Vehicle Confidence",
             section_heading
+        )
+    )
+
+    story.append(
+        style_table(
+            Table(
+                vehicle_confidence_data,
+                colWidths=[
+                    0.8 * inch,
+                    3 * inch,
+                    2.5 * inch
+                ]
+            )
         )
     )
 
@@ -795,7 +767,10 @@ def create_pdf_report(
 
     if damage_info:
 
-        for index, item in enumerate(damage_info, start=1):
+        for index, item in enumerate(
+            damage_info,
+            start=1
+        ):
 
             damage_confidence_data.append([
                 str(index),
@@ -809,21 +784,28 @@ def create_pdf_report(
             "-", "No damage detected", "-"
         ])
 
-    damage_confidence_table = Table(
-        damage_confidence_data,
-        colWidths=[
-            0.8 * inch,
-            3.0 * inch,
-            2.5 * inch
-        ]
+    story.append(
+        Paragraph(
+            "4.2 Damage Confidence",
+            section_heading
+        )
     )
 
     story.append(
-        style_table(damage_confidence_table)
+        style_table(
+            Table(
+                damage_confidence_data,
+                colWidths=[
+                    0.8 * inch,
+                    3 * inch,
+                    2.5 * inch
+                ]
+            )
+        )
     )
 
     # ==================================================
-    # PAGE 3: IMAGE PROCESSING EVIDENCE
+    # PAGE 3: IMAGE PROCESSING
     # ==================================================
 
     story.append(PageBreak())
@@ -837,8 +819,7 @@ def create_pdf_report(
 
     story.append(
         Paragraph(
-            "The following images illustrate the original "
-            "input and the output of the night image enhancement process.",
+            "Comparison of the original input and enhanced night image.",
             body
         )
     )
@@ -858,7 +839,7 @@ def create_pdf_report(
     )
 
     # ==================================================
-    # PAGE 4: DETECTION VISUALIZATIONS
+    # PAGE 4: DETECTION IMAGES
     # ==================================================
 
     story.append(PageBreak())
@@ -867,14 +848,6 @@ def create_pdf_report(
         Paragraph(
             "6. Detection Visualizations",
             section_heading
-        )
-    )
-
-    story.append(
-        Paragraph(
-            "The annotated images below show the output of "
-            "the vehicle and vehicle damage detection models.",
-            body
         )
     )
 
@@ -892,9 +865,7 @@ def create_pdf_report(
         )
     )
 
-    # ==================================================
-    # FINAL DISCLAIMER
-    # ==================================================
+    # DISCLAIMER
 
     story.append(
         Paragraph(
@@ -917,25 +888,7 @@ def create_pdf_report(
         )
     )
 
-    story.append(Spacer(1, 12))
-
-    story.append(
-        Paragraph(
-            "END OF REPORT",
-            ParagraphStyle(
-                "EndReport",
-                parent=body,
-                alignment=TA_CENTER,
-                fontSize=9,
-                textColor=colors.HexColor("#17365D"),
-                spaceBefore=10
-            )
-        )
-    )
-
-    # --------------------------------------------------
     # GENERATE PDF
-    # --------------------------------------------------
 
     doc.build(
         story,
@@ -948,16 +901,16 @@ def create_pdf_report(
     return buffer.getvalue()
 
 
-# --------------------------------------------------
-# MAIN STREAMLIT APPLICATION
-# --------------------------------------------------
+# ==================================================
+# MAIN APPLICATION
+# ==================================================
 
 st.title("🚗 Night Accident Analyzer")
 
 st.write(
     "Enhance night accident images, detect vehicles, "
     "identify visible vehicle damage, and generate "
-    "a professional PDF analysis report."
+    "a professional PDF report."
 )
 
 uploaded_file = st.file_uploader(
@@ -996,13 +949,17 @@ if uploaded_file is not None:
                     original
                 )
 
+                # VEHICLES: ENHANCED IMAGE
+
                 vehicle_image, vehicle_info = detect_vehicles(
                     enhanced,
                     vehicle_model
                 )
 
+                # DAMAGE: ORIGINAL IMAGE
+
                 damage_image, damage_info = detect_vehicle_damage(
-                    enhanced,
+                    original,
                     damage_model
                 )
 
@@ -1053,7 +1010,8 @@ if uploaded_file is not None:
             st.write(
                 dict(
                     Counter(
-                        x["vehicle"] for x in vehicle_info
+                        x["vehicle"]
+                        for x in vehicle_info
                     )
                 )
             )
@@ -1068,7 +1026,8 @@ if uploaded_file is not None:
             st.write(
                 dict(
                     Counter(
-                        x["damage"] for x in damage_info
+                        x["damage"]
+                        for x in damage_info
                     )
                 )
             )
