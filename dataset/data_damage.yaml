@@ -1,0 +1,9 @@
+path: .
+train: ./images/
+
+nc: 4
+names:
+  0: Broken_Glass
+  1: Cracks
+  2: Scratches
+  3: Broken_Lights

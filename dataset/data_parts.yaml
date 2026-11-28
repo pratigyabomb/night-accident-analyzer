@@ -1,0 +1,34 @@
+path: .
+train: ../images
+
+nc: 28
+names:
+  0: left_side_window
+  1: right_side_window
+  2: left_door
+  3: right_door
+  4: right_rear_quarter_panel
+  5: left_rear_quarter_panel
+  6: right_front_quarter_panel
+  7: left_rear_side_window
+  8: right_rear_side_window
+  9: left_front_side_window
+  10: right_front_side_window
+  11: roof
+  12: left_rear_wheel
+  13: right_rear_wheel
+  14: left_front_wheel
+  15: right_front_wheel
+  16: front_windshield
+  17: rear_windshield
+  18: left_mirror
+  19: right_mirror
+  20: license_plate
+  21: rear_lights
+  22: front_lights
+  23: front_panel
+  24: rear_panel
+  25: left_front_quarter_panel
+  26: left_rocker_panel
+  27: right_rocker_panel
+
