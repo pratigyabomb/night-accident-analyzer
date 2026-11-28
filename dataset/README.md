@@ -1,30 +1,76 @@
 
 # Dataset Documentation
 
-## Dataset Name
-SYNDCAR YOLO – Vehicle Damage Detection Dataset
+## 1. Dataset Name
+SYNDCAR – Synthetic Vehicle Damage Detection Dataset
 
-## Dataset Overview
+## 2. Dataset Overview
 
-The dataset is used to train the custom YOLOv8 model for vehicle damage detection in the Night Accident Analyzer project.
+The dataset is used in the Night Accident Analyzer project for vehicle damage detection and vehicle part annotation.
 
-## Dataset Statistics
+The dataset contains 245 images with two separate annotation sets:
+- Vehicle damage annotations
+- Vehicle parts annotations
 
-- Total Images: 245
-- Total Damage Annotations: 1295
-- Empty Annotation Files: 14
-- Invalid Annotation Lines: 0
+## 3. Dataset Statistics
 
-## Damage Classes
+| Component | Count |
+|---|---:|
+| Total Images | 245 |
+| Damage Label Files | 245 |
+| Vehicle Parts Label Files | 245 |
+| Damage Classes | 4 |
+| Vehicle Parts Classes | 28 |
 
-| Class | Number of Annotations |
+## 4. Vehicle Damage Classes
+
+The damage detection model uses the following four classes:
+
+| Class ID | Damage Class |
+|---|---|
+| 0 | Broken_Glass |
+| 1 | Cracks |
+| 2 | Scratches |
+| 3 | Broken_Lights |
+
+Damage annotation statistics:
+
+| Damage Class | Annotations |
 |---|---:|
 | Broken_Glass | 321 |
 | Cracks | 321 |
 | Scratches | 352 |
 | Broken_Lights | 301 |
+| Total | 1295 |
 
-## Annotation Format
+## 5. Vehicle Parts Annotation
+
+The dataset also contains a separate annotation set with 28 vehicle-part classes.
+
+These include:
+- Windows
+- Doors
+- Roof
+- Wheels
+- Windshields
+- Mirrors
+- Lights
+- Panels
+
+The 28-class annotation set is separate from the four-class damage detection model.
+
+## 6. Dataset Structure
+
+```text
+SYNDCAR/
+├── images/
+├── labels_damage/
+├── labels_parts/
+├── data_damage.yaml
+└── data_parts.yaml
+```
+
+## 7. Annotation Format
 
 The dataset uses YOLO object detection annotation format.
 
@@ -35,21 +81,21 @@ Each annotation contains:
 - Normalized bounding box width
 - Normalized bounding box height
 
-## Dataset Configuration
+## 8. Model Training
 
-The dataset configuration is defined in data.yaml.
+The damage detection dataset was used to train a custom YOLOv8n model.
 
-The model was trained using:
-- Image Size: 640 × 640
+- Epochs: 30
 - Batch Size: 8
-- Training Epochs: 30
-- Model: YOLOv8n
+- Image Size: 640
+- Number of Classes: 4
 
-## Dataset Usage
+## 9. Dataset Availability
 
-The dataset was used for training and evaluating the custom vehicle damage detection model.
+The original dataset archive is maintained separately from this GitHub repository.
 
-## Note
+Dataset access can be provided subject to the dataset's sharing permissions.
 
-The original dataset images and annotation files are not included in this repository. Contact the project authors for dataset access.
+## 10. Purpose
 
+The dataset supports the development of an AI-based vehicle damage detection system, particularly for nighttime accident image analysis.
