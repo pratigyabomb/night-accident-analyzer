@@ -962,6 +962,42 @@ if uploaded_file is not None:
                     original,
                     damage_model
                 )
+                
+# TEMPORARY DAMAGE DETECTION DIAGNOSTIC
+
+test_cases = [
+    ("Original - 15%", original, 0.15),
+    ("Enhanced - 15%", enhanced, 0.15),
+    ("Original - 5%", original, 0.05)
+]
+
+diagnostic_results = {}
+
+for label, test_image, threshold in test_cases:
+
+    prediction = damage_model.predict(
+        source=test_image,
+        conf=threshold,
+        iou=0.40,
+        imgsz=960,
+        max_det=300,
+        verbose=False
+    )[0]
+
+    detections = []
+
+    for box in prediction.boxes:
+        class_id = int(box.cls[0])
+
+        detections.append({
+            "damage": damage_model.names[class_id],
+            "confidence": round(
+                float(box.conf[0]) * 100, 2
+            )
+        })
+
+    diagnostic_results[label] = detections
+
 
                 pdf_bytes = create_pdf_report(
                     original,
@@ -975,6 +1011,8 @@ if uploaded_file is not None:
             st.success(
                 "Analysis and PDF report generated successfully!"
             )
+            st.subheader("Damage Detection Diagnostic")
+            st.json(diagnostic_results)
 
             col1, col2 = st.columns(2)
 
