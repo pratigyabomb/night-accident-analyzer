@@ -1,15 +1,14 @@
-
-# Model Training Report
+# Model Training Report — Night Accident Analyzer
 
 ## 1. Project Overview
-Night Accident Analyzer is an AI-based application designed to detect vehicles and identify vehicle damage in nighttime accident images.
+
+Night Accident Analyzer is an AI-based application designed to analyze vehicle damage in accident images. It enhances images, detects vehicles, identifies visible damage, and generates a PDF report.
 
 ## 2. Dataset Information
 
-The custom vehicle damage detection model was trained using the SYNDCAR YOLO dataset.
-
+- Dataset: SYNDCAR Synthetic Vehicle Damage Detection Dataset
 - Total images: 245
-- Total damage annotations: 1295
+- Total damage annotations: 1,295
 - Empty annotation files: 14
 - Invalid annotation lines: 0
 
@@ -21,52 +20,84 @@ The custom vehicle damage detection model was trained using the SYNDCAR YOLO dat
 | Cracks | 321 |
 | Scratches | 352 |
 | Broken_Lights | 301 |
+| **Total** | **1,295** |
 
-## 3. Model Architecture
+## 3. Dataset Split
 
-- Framework: Ultralytics YOLOv8
-- Task: Object Detection
-- Model: Custom-trained YOLOv8
-- Output weights: best.pt
+The dataset was divided using a group-based split:
 
-## 4. Image Enhancement
+- Training images: 190
+- Validation images: 47
+- Testing images: 8
 
-The application uses two image enhancement techniques:
+The test set is very small, so its results should be interpreted cautiously.
 
-1. CLAHE (Contrast Limited Adaptive Histogram Equalization)
-2. Gamma Correction
+## 4. Model Architecture
 
-These techniques improve image visibility under low-light conditions.
+The application uses two YOLOv8 models:
 
-## 5. Detection Methodology
+- Vehicle Detection: Pretrained YOLOv8n
+- Damage Detection: Custom-trained YOLOv8n (Model 2)
 
-The system follows these steps:
+The final custom damage detection weights are saved as `best.pt`.
 
-1. Upload a nighttime accident image.
-2. Apply CLAHE and Gamma Correction.
-3. Detect vehicles using YOLOv8.
-4. Detect vehicle damage using the custom-trained YOLOv8 model.
-5. Display detection results.
-6. Generate an accident analysis PDF report.
+## 5. Model 2 Training Configuration
 
-## 6. Model Evaluation
+| Parameter | Value |
+|---|---|
+| Model | YOLOv8n |
+| Task | Object Detection |
+| Image Size | 640 × 640 |
+| Maximum Epochs | 100 |
+| Actual Epochs Completed | 98 |
+| Batch Size | 8 |
+| Optimizer | Auto |
+| Random Seed | 42 |
+| Training Images | 190 |
+| Validation Images | 47 |
+| Test Images | 8 |
 
-The model is evaluated using:
+Training stopped after 98 epochs through early stopping.
 
-- Precision
-- Recall
-- mAP@50
-- mAP@50-95
-- Confusion Matrix
+## 6. Validation Results
 
-Actual training metrics and evaluation graphs will be added after collecting the final training results.
+The final model achieved the following validation metrics:
 
-## 7. Limitations
+| Metric | Score |
+|---|---:|
+| Precision | 0.619 |
+| Recall | 0.560 |
+| mAP@50 | 0.570 |
+| mAP@50–95 | 0.301 |
 
-- Detection accuracy depends on image quality.
-- Extremely dark or blurry images may affect predictions.
-- Small or partially hidden damage may not be detected correctly.
+The best validation mAP@50 was 57.07%, achieved at epoch 79.
 
-## 8. Conclusion
+## 7. Image Enhancement
 
-The project combines image enhancement and deep learning-based object detection to assist in identifying vehicle damage in nighttime accident images.
+The application uses:
+
+- CLAHE (Contrast Limited Adaptive Histogram Equalization)
+- Gamma Correction
+
+These techniques improve image contrast and brightness before detection.
+
+## 8. Application Workflow
+
+1. User uploads an accident image.
+2. CLAHE and Gamma Correction enhance the image.
+3. Pretrained YOLOv8 detects vehicles.
+4. Custom-trained YOLOv8 detects vehicle damage.
+5. Detection results are displayed.
+6. A PDF report is generated.
+
+## 9. Limitations
+
+- The dataset is relatively small.
+- The test set contains only 8 images, which is insufficient for a reliable generalization estimate.
+- Small, blurred, or partially hidden damage may not be detected correctly.
+- Detection performance varies with image quality and lighting conditions.
+- Broken Glass and Cracks require further improvement.
+
+## 10. Conclusion
+
+The project implements a vehicle damage detection pipeline using image enhancement and YOLOv8. Model 2 is used as the final custom damage detection model. The application combines vehicle detection, damage identification, and PDF report generation to support accident image analysis.
